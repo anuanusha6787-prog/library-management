@@ -1,0 +1,95 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Library Management System</h1>
+        <p>Manage your library books easily</p>
+    </header>
+
+    <main>
+
+        <!-- Top Dashboard -->
+        <section class="dashboard">
+            <div class="card">
+                <h3>Total Books</h3>
+                <p id="totalBooks">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Available Books</h3>
+                <p id="availableBooks">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Issued Books</h3>
+                <p id="issuedBooks">0</p>
+            </div>
+        </section>
+
+        <section class="book-form">
+            <h2>Add New Book</h2>
+
+            <input type="text" id="bookId" placeholder="Enter Book ID">
+            <input type="text" id="bookName" placeholder="Enter Book Name">
+            <input type="text" id="author" placeholder="Enter Author Name">
+
+            <button type="button onclick="addBook()">Add Book</button>
+        </section>
+
+        <section class="book-list">
+            <h2>Book List</h2>
+
+            <input
+                type="text"
+                id="search"
+                placeholder="Search books..."
+                onkeyup="searchBook()"
+            >
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Book Name</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bookTable"></tbody>
+            </table>
+        </section>
+
+        <!-- Bottom Dashboard -->
+        <section class="dashboard">
+            <div class="card">
+                <h3>Total Books</h3>
+                <p id="totalBooksBottom">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Available Books</h3>
+                <p id="availableBooksBottom">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Issued Books</h3>
+                <p id="issuedBooksBottom">0</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
