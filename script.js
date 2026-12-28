@@ -228,3 +228,105 @@ function updateDashboard() {
 
 // Load Books
 displayBooks();
+
+// ADD STUDENT
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+function addStudent() {
+    let studentId = document.getElementById("studentId").value.trim();
+    let studentName = document.getElementById("studentName").value.trim();
+    let department = document.getElementById("department").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+
+    if (!studentId || !studentName || !department || !phone) {
+        alert("Please fill all student details!");
+        return;
+    }
+
+    if (students.some(student => student.id === studentId)) {
+        alert("Student ID already exists!");
+        return;
+    }
+
+    students.push({
+        id: studentId,
+        name: studentName,
+        department: department,
+        phone: phone
+    });
+
+    localStorage.setItem("students", JSON.stringify(students));
+
+    displayStudents();
+
+    document.getElementById("studentId").value = "";
+    document.getElementById("studentName").value = "";
+    document.getElementById("department").value = "";
+    document.getElementById("phone").value = "";
+
+    alert("Student added successfully!");
+}
+
+// DISPLAY STUDENTS
+function displayStudents() {
+    let table = document.getElementById("studentTable");
+
+    if (!table) return;
+
+    table.innerHTML = "";
+
+    students.forEach((student, index) => {
+        let row = table.insertRow();
+
+        row.innerHTML = `
+            <td>${student.id}</td>
+            <td>${student.name}</td>
+            <td>${student.department}</td>
+            <td>${student.phone}</td>
+            <td>
+                <button onclick="editStudent(${index})">Edit</button>
+                <button onclick="deleteStudent(${index})">Delete</button>
+            </td>
+        `;
+    });
+}
+
+// EDIT STUDENT
+function editStudent(index) {
+    let student = students[index];
+
+    let name = prompt("Enter Student Name:", student.name);
+    if (name === null) return;
+
+    let department = prompt("Enter Department:", student.department);
+    if (department === null) return;
+
+    let phone = prompt("Enter Phone Number:", student.phone);
+    if (phone === null) return;
+
+    if (!name.trim() || !department.trim() || !phone.trim()) {
+        alert("Details cannot be empty!");
+        return;
+    }
+
+    student.name = name.trim();
+    student.department = department.trim();
+    student.phone = phone.trim();
+
+    localStorage.setItem("students", JSON.stringify(students));
+    displayStudents();
+}
+
+// DELETE STUDENT
+function deleteStudent(index) {
+    if (confirm("Are you sure you want to delete this student?")) {
+        students.splice(index, 1);
+        localStorage.setItem("students", JSON.stringify(students));
+        displayStudents();
+    }
+}
+
+// LOAD STUDENTS
+displayStudents();
+
+

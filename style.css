@@ -158,4 +158,42 @@ tr:nth-child(even) {
     font-weight: bold;
 }
 
+/* STUDENT DETAILS SECTION */
+
+.student-section {
+    background: white;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.student-section h2 {
+    margin-bottom: 20px;
+}
+
+.student-section h3 {
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+.student-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.student-section th,
+.student-section td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.student-section th {
+    background: #243b55;
+    color: white;
+}
+
+
 

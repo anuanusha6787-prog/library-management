@@ -16,6 +16,34 @@
 
     <main>
 
+<section class="student-section">
+    <h2>Student Details</h2>
+
+    <input type="text" id="studentId" placeholder="Enter Student ID">
+    <input type="text" id="studentName" placeholder="Enter Student Name">
+    <input type="text" id="department" placeholder="Enter Class / Department">
+    <input type="text" id="phone" placeholder="Enter Phone Number">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <h3>Student List</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Phone Number</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</section>
+
+
+
         <!-- Top Dashboard -->
         <section class="dashboard">
             <div class="card">
