@@ -27,6 +27,12 @@
     <button onclick="addStudent()">Add Student</button>
 
     <h3>Student List</h3>
+    <input
+    type="text"
+    id="studentSearch"
+    placeholder="Search by Student ID or Name"
+    onkeyup="searchStudents()"
+>
 
     <table>
         <thead>
@@ -122,7 +128,26 @@
 
     </main>
 
-    <script src="script.js"></script>
+<section class="student-section">
+    <h2>Student Borrowing History</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Book ID</th>
+                <th>Book Name</th>
+                <th>Issue Date</th>
+                <th>Expected Return</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+    </table>
+</section>
+
+ <script src="script.js"></script>
 
 </body>
 </html>

@@ -1,9 +1,16 @@
 
 let books = JSON.parse(localStorage.getItem("books")) || [];
+let borrowingHistory = JSON.parse(localStorage.getItem("borrowingHistory")) || [];
 
 // Save books
 function saveBooks() {
     localStorage.setItem("books", JSON.stringify(books));
+}
+function saveBorrowingHistory() {
+    localStorage.setItem(
+        "borrowingHistory",
+        JSON.stringify(borrowingHistory)
+    );
 }
 
 // Add Book
@@ -157,44 +164,73 @@ function toggleBookStatus(id) {
 
     if (book.status === "Available") {
 
-        let studentId = prompt("Enter Student ID / Roll Number:");
-        if (!studentId || !studentId.trim()) return;
+        let studentId = prompt("Enter Registered Student ID:");
+        if (studentId === null) return;
 
-        let studentName = prompt("Enter Student Name:");
-        if (!studentName || !studentName.trim()) return;
+        studentId = studentId.trim();
 
-        let department = prompt("Enter Class / Department:");
-        if (!department || !department.trim()) return;
+        let student = students.find(s => s.id === studentId);
+
+        if (!student) {
+            alert("Student not found! Please register first.");
+            return;
+        }
 
         let issueDate = prompt(
             "Enter Issue Date (YYYY-MM-DD):",
             new Date().toISOString().slice(0, 10)
         );
+
         if (!issueDate || !issueDate.trim()) return;
 
         let returnDate = prompt("Enter Expected Return Date (YYYY-MM-DD):");
+
         if (!returnDate || !returnDate.trim()) return;
 
-        book.studentId = studentId.trim();
-        book.studentName = studentName.trim();
-        book.department = department.trim();
+        book.studentId = student.id;
+        book.studentName = student.name;
+        book.department = student.department;
         book.issueDate = issueDate.trim();
         book.returnDate = returnDate.trim();
         book.status = "Issued";
 
+        borrowingHistory.push({
+            studentId: student.id,
+            studentName: student.name,
+            bookId: book.id,
+            bookName: book.name,
+            issueDate: issueDate.trim(),
+            returnDate: returnDate.trim(),
+            status: "Issued"
+        });
+
         alert("Book issued successfully!");
 
     } else {
+
         if (!confirm("Return this book?")) return;
 
         book.status = "Available";
 
-        // Keep the previous student details as a record.
+        let record = [...borrowingHistory]
+            .reverse()
+            .find(item =>
+                item.bookId === book.id &&
+                item.status === "Issued"
+            );
+
+        if (record) {
+            record.status = "Returned";
+        }
+
         alert("Book returned successfully!");
     }
 
     saveBooks();
+    saveBorrowingHistory();
     displayBooks();
+    updateDashboard();
+    displayBorrowingHistory();
 }
 
 // Dashboard
@@ -328,5 +364,106 @@ function deleteStudent(index) {
 
 // LOAD STUDENTS
 displayStudents();
+
+function searchStudents() {
+    let searchValue = document.getElementById("studentSearch").value.toLowerCase();
+
+    let table = document.getElementById("studentTable");
+    table.innerHTML = "";
+
+    students.forEach((student, index) => {
+        if (
+            student.id.toLowerCase().includes(searchValue) ||
+            student.name.toLowerCase().includes(searchValue)
+        ) {
+            let row = table.insertRow();
+
+            row.innerHTML = `
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.department}</td>
+                <td>${student.phone}</td>
+                <td>
+                    <button onclick="editStudent(${index})">Edit</button>
+                    <button onclick="deleteStudent(${index})">Delete</button>
+                </td>
+            `;
+        }
+    });
+}
+
+function displayBorrowingHistory() {
+    let historyTable = document.getElementById("historyTable");
+
+    if (!historyTable) return;
+
+    historyTable.innerHTML = "";
+
+    books.forEach(book => {
+        if (book.studentId && book.issueDate) {
+            let row = historyTable.insertRow();
+
+            row.innerHTML = `
+                <td>${book.studentId}</td>
+                <td>${book.studentName || "-"}</td>
+                <td>${book.id}</td>
+                <td>${book.name}</td>
+                <td>${book.issueDate}</td>
+                <td>${book.returnDate || "-"}</td>
+                <td>${book.status}</td>
+            `;
+        }
+    });
+}
+
+displayBorrowingHistory();
+
+function displayBorrowingHistory() {
+    let historyTable = document.getElementById("historyTable");
+
+    if (!historyTable) return;
+
+    historyTable.innerHTML = "";
+
+    borrowingHistory.forEach(record => {
+        let row = historyTable.insertRow();
+
+        row.innerHTML = `
+            <td>${record.studentId}</td>
+            <td>${record.studentName}</td>
+            <td>${record.bookId}</td>
+            <td>${record.bookName}</td>
+            <td>${record.issueDate}</td>
+            <td>${record.returnDate}</td>
+            <td>${record.status}</td>
+        `;
+    });
+}
+
+function displayBorrowingHistory() {
+    let historyTable = document.getElementById("historyTable");
+
+    if (!historyTable) return;
+
+    historyTable.innerHTML = "";
+
+    borrowingHistory.forEach(record => {
+        let row = historyTable.insertRow();
+
+        row.innerHTML = `
+            <td>${record.studentId}</td>
+            <td>${record.studentName}</td>
+            <td>${record.bookId}</td>
+            <td>${record.bookName}</td>
+            <td>${record.issueDate}</td>
+            <td>${record.returnDate}</td>
+            <td>${record.status}</td>
+        `;
+    });
+}
+
+displayBorrowingHistory();
+
+
 
 
