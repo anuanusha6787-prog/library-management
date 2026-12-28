@@ -12,25 +12,28 @@ function addBook() {
     let name = document.getElementById("bookName").value.trim();
     let author = document.getElementById("author").value.trim();
 
-    if (id === "" || name === "" || author === "") {
+    if (!id || !name || !author) {
         alert("Please enter all book details!");
         return;
     }
 
-    let duplicate = books.some(book =>
+    if (books.some(book =>
         String(book.id).toLowerCase() === id.toLowerCase()
-    );
-
-    if (duplicate) {
+    )) {
         alert("Book ID already exists!");
         return;
     }
 
     books.push({
-        id: id,
-        name: name,
-        author: author,
-        status: "Available"
+        id,
+        name,
+        author,
+        status: "Available",
+        studentId: "",
+        studentName: "",
+        department: "",
+        issueDate: "",
+        returnDate: ""
     });
 
     saveBooks();
@@ -46,68 +49,59 @@ function addBook() {
 // Display Books
 function displayBooks() {
     let table = document.getElementById("bookTable");
-
-    if (!table) return;
+    let search = document.getElementById("search").value.toLowerCase();
 
     table.innerHTML = "";
 
-    let searchValue = document.getElementById("search").value.toLowerCase();
-
     let filteredBooks = books.filter(book =>
-        String(book.id).toLowerCase().includes(searchValue) ||
-        String(book.name).toLowerCase().includes(searchValue) ||
-        String(book.author).toLowerCase().includes(searchValue)
+        String(book.id).toLowerCase().includes(search) ||
+        String(book.name).toLowerCase().includes(search) ||
+        String(book.author).toLowerCase().includes(search) ||
+        String(book.studentName || "").toLowerCase().includes(search) ||
+        String(book.studentId || "").toLowerCase().includes(search)
     );
 
     if (filteredBooks.length === 0) {
         let row = table.insertRow();
         let cell = row.insertCell();
-
-        cell.colSpan = 5;
+        cell.colSpan = 10;
         cell.textContent = "No books found.";
     }
 
     filteredBooks.forEach(book => {
         let row = table.insertRow();
 
-        row.insertCell().textContent = book.id;
-        row.insertCell().textContent = book.name;
-        row.insertCell().textContent = book.author;
-
-        let statusCell = row.insertCell();
-        let statusSpan = document.createElement("span");
-
-        statusSpan.textContent = book.status;
-        statusSpan.className =
-            book.status === "Available"
-                ? "available-status"
-                : "issued-status";
-
-        statusCell.appendChild(statusSpan);
+        [
+            book.id,
+            book.name,
+            book.author,
+            book.status,
+            book.studentId || "-",
+            book.studentName || "-",
+            book.department || "-",
+            book.issueDate || "-",
+            book.returnDate || "-"
+        ].forEach(value => {
+            row.insertCell().textContent = value;
+        });
 
         let actionCell = row.insertCell();
 
         let editButton = document.createElement("button");
         editButton.textContent = "Edit";
         editButton.className = "edit-btn";
-        editButton.onclick = function () {
-            editBook(book.id);
-        };
+        editButton.onclick = () => editBook(book.id);
 
         let deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
         deleteButton.className = "delete-btn";
-        deleteButton.onclick = function () {
-            deleteBook(book.id);
-        };
+        deleteButton.onclick = () => deleteBook(book.id);
 
         let statusButton = document.createElement("button");
         statusButton.textContent =
             book.status === "Available" ? "Issue" : "Return";
         statusButton.className = "status-btn";
-        statusButton.onclick = function () {
-            toggleBookStatus(book.id);
-        };
+        statusButton.onclick = () => toggleBookStatus(book.id);
 
         actionCell.appendChild(editButton);
         actionCell.appendChild(deleteButton);
@@ -117,7 +111,7 @@ function displayBooks() {
     updateDashboard();
 }
 
-// Search Book
+// Search Books
 function searchBook() {
     displayBooks();
 }
@@ -125,15 +119,12 @@ function searchBook() {
 // Edit Book
 function editBook(id) {
     let book = books.find(book => book.id === id);
-
     if (!book) return;
 
     let newName = prompt("Enter new book name:", book.name);
-
     if (newName === null || newName.trim() === "") return;
 
     let newAuthor = prompt("Enter new author name:", book.author);
-
     if (newAuthor === null || newAuthor.trim() === "") return;
 
     book.name = newName.trim();
@@ -162,17 +153,51 @@ function deleteBook(id) {
 // Issue or Return Book
 function toggleBookStatus(id) {
     let book = books.find(book => book.id === id);
-
     if (!book) return;
 
-    book.status =
-        book.status === "Available" ? "Issued" : "Available";
+    if (book.status === "Available") {
+
+        let studentId = prompt("Enter Student ID / Roll Number:");
+        if (!studentId || !studentId.trim()) return;
+
+        let studentName = prompt("Enter Student Name:");
+        if (!studentName || !studentName.trim()) return;
+
+        let department = prompt("Enter Class / Department:");
+        if (!department || !department.trim()) return;
+
+        let issueDate = prompt(
+            "Enter Issue Date (YYYY-MM-DD):",
+            new Date().toISOString().slice(0, 10)
+        );
+        if (!issueDate || !issueDate.trim()) return;
+
+        let returnDate = prompt("Enter Expected Return Date (YYYY-MM-DD):");
+        if (!returnDate || !returnDate.trim()) return;
+
+        book.studentId = studentId.trim();
+        book.studentName = studentName.trim();
+        book.department = department.trim();
+        book.issueDate = issueDate.trim();
+        book.returnDate = returnDate.trim();
+        book.status = "Issued";
+
+        alert("Book issued successfully!");
+
+    } else {
+        if (!confirm("Return this book?")) return;
+
+        book.status = "Available";
+
+        // Keep the previous student details as a record.
+        alert("Book returned successfully!");
+    }
 
     saveBooks();
     displayBooks();
 }
 
-// Update Dashboard
+// Dashboard
 function updateDashboard() {
     let total = books.length;
 
@@ -184,14 +209,22 @@ function updateDashboard() {
         book => book.status === "Issued"
     ).length;
 
-    document.getElementById("totalBooks").textContent = total;
-    document.getElementById("availableBooks").textContent = available;
-    document.getElementById("issuedBooks").textContent = issued;
+    const values = {
+        totalBooks: total,
+        availableBooks: available,
+        issuedBooks: issued,
+        totalBooksBottom: total,
+        availableBooksBottom: available,
+        issuedBooksBottom: issued
+    };
 
-    document.getElementById("totalBooksBottom").textContent = total;
-    document.getElementById("availableBooksBottom").textContent = available;
-    document.getElementById("issuedBooksBottom").textContent = issued;
+    for (let id in values) {
+        let element = document.getElementById(id);
+        if (element) {
+            element.textContent = values[id];
+        }
+    }
 }
 
-// Load books when page opens
+// Load Books
 displayBooks();
